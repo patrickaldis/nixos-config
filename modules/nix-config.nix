@@ -1,4 +1,4 @@
-{ virglrenderer, nvim, nixpkgs-claude, system, ... }: {
+{ virglrenderer, xdg-desktop-portal-wlr, nvim, nixpkgs-claude, system, ... }: {
   nix.settings = {
     substituters = [
       "https://hyprland.cachix.org"
@@ -32,6 +32,14 @@
       });
       qemu = super.qemu.override { virglrenderer = self.virglrenderer; };
       neovim = nvim.packages.${system}.default;
+      # 0.8.3 never resumes capturing after "pipewire: out of buffers", so
+      # screenshares freeze a few seconds in. Fixed upstream in 0.8.4
+      # (d24d6a1). Source pinned by the xdg-desktop-portal-wlr flake input;
+      # drop both once nixpkgs ships >= 0.8.4.
+      xdg-desktop-portal-wlr = super.xdg-desktop-portal-wlr.overrideAttrs (old: {
+        version = "0.8.5";
+        src = xdg-desktop-portal-wlr;
+      });
       inherit
         (import nixpkgs-claude {
           inherit system;

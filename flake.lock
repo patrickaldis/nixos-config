@@ -1234,7 +1234,8 @@
         "nvim": "nvim",
         "plasma-manager": "plasma-manager",
         "stremio": "stremio",
-        "virglrenderer": "virglrenderer"
+        "virglrenderer": "virglrenderer",
+        "xdg-desktop-portal-wlr": "xdg-desktop-portal-wlr"
       }
     },
     "stackage": {
@@ -1349,6 +1350,23 @@
       "original": {
         "owner": "artemave",
         "repo": "workspace-diagnostics.nvim",
+        "type": "github"
+      }
+    },
+    "xdg-desktop-portal-wlr": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793289288,
+        "narHash": "sha256-4q3FdqNIh3f0rf+6JKl7NmFN8gMbPFL0U5jIwnvh1P0=",
+        "owner": "emersion",
+        "repo": "xdg-desktop-portal-wlr",
+        "rev": "308eb5a8133218a58d96dba820fcfb7344a72d8c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "emersion",
+        "ref": "v0.8.5",
+        "repo": "xdg-desktop-portal-wlr",
         "type": "github"
       }
     }

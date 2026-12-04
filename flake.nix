@@ -32,6 +32,11 @@
       url = "git+https://gitlab.freedesktop.org/virgl/virglrenderer.git";
       flake = false;
     };
+    # See the overlay in modules/nix-config.nix.
+    xdg-desktop-portal-wlr = {
+      url = "github:emersion/xdg-desktop-portal-wlr/v0.8.5";
+      flake = false;
+    };
   };
 
   outputs =
@@ -74,6 +79,7 @@
                   "home-manager"
                   "plasma-manager"
                   "virglrenderer"
+                  "xdg-desktop-portal-wlr"
                   "audiomenu"
                   "nixos-hardware"
                 ]
