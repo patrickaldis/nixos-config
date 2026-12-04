@@ -35,7 +35,19 @@ in
       secretsFile = config.age.secrets.wifi.path;
       networks = lib.genAttrs cfg.networks (name: {
         pskRaw = "ext:PSK_${name}";
+        # WPA2 only. The passphrase comes from the ext_password backend, which
+        # wpa_supplicant consults only at connect time, but WPA3/SAE (H2E)
+        # needs a password element derived when the config is loaded. Every SAE
+        # attempt fails with "SAE: Could not find PT for group 19", the AP gets
+        # ignore-listed, and the WPA2 fallback block never gets a turn, so a
+        # mixed WPA2/WPA3 router such as the Hyperoptic one is unjoinable.
+        authProtocols = [
+          "WPA-PSK"
+          "FT-PSK"
+        ];
       });
+      # With no SAE above, the fallback would only duplicate each network block.
+      fallbackToWPA2 = false;
     };
   };
 }
