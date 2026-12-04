@@ -57,6 +57,7 @@
         libreoffice-fresh
         gnome-calendar
         dbeaver-bin
+        github-cli
 
         broot
         zapzap
