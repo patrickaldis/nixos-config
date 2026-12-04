@@ -94,5 +94,10 @@ in
   # Necessary for bigscreen
   networking.networkmanager.enable = true;
   networking.networkmanager.unmanaged = [ "type:wifi" ];
+  # wpa_supplicant owns wlo1. If NM ever ends up managing it anyway (on
+  # 2026-12-04 a stray /etc/NetworkManager/conf.d/unmanaged.conf overrode the
+  # line above), NM's random scan MAC takes the link down every ~7 minutes,
+  # with a new DHCP lease each time, and AirPlay/Spotify sessions drop.
+  networking.networkmanager.wifi.scanRandMacAddress = false;
   programs.kdeconnect.enable = true;
 }

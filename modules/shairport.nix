@@ -33,6 +33,16 @@ in
         };
       };
     };
+    # AirPlay 2 needs nqptp for timing; without it shairport-sync logs "NQPTP
+    # service not found" and falls back to classic AirPlay 1. The upstream unit
+    # orders itself before shairport-sync.
+    systemd.packages = [ pkgs.nqptp ];
+    systemd.services.nqptp.wantedBy = [ "multi-user.target" ];
+    networking.firewall.allowedUDPPorts = [
+      319
+      320
+    ];
+
     security.rtkit.enable = true;
     users.users.shairport.extraGroups = [ "pipewire" ];
   };
