@@ -10,11 +10,6 @@
 
         nixpkgs.hostPlatform = system;
         system.stateVersion = "26.05";
-        age.secrets.wifi = {
-          file = secrets + "/network/wifi.age";
-          mode = "0440";
-          group = "wpa_supplicant";
-        };
         age.secrets.root-pass.file = secrets + "/password/root-pass.age";
         users.users.patrick = {
           isNormalUser = true;
@@ -36,22 +31,7 @@
           '';
         };
         networking.networkmanager.enable = lib.mkForce false;
-        networking.wireless = {
-          enable = true;
-          secretsFile = config.age.secrets.wifi.path;
-          networks = builtins.listToAttrs (
-            map
-              (name: {
-                inherit name;
-                value.pskRaw = "ext:PSK_${name}";
-              })
-              [
-                "BTWholeHome-QXR"
-                "Patricks iPhone"
-                "Hyperoptic Fibre 87F3"
-              ]
-          );
-        };
+        wifi.enable = true;
         users.users.root.openssh.authorizedKeys.keys = allUserKeys;
         isoImage.storeContents = storeContents;
         system.extraDependencies = storeContents;
