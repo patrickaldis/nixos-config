@@ -34,6 +34,7 @@
     kvmgt.enable = true;
     spiceUSBRedirection.enable = true;
     docker.enable = true;
+    podman.enable = true;
   };
 
   services.openssh.enable = true;
@@ -181,6 +182,16 @@
   # GNOME KEYRING
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.gdm-password.enableGnomeKeyring = true;
+
+  # 1PASSWORD
+  # polkitPolicyOwners lets the app use system authentication (polkit, so
+  # fprintd fingerprint too) to unlock; the CLI gets a setgid wrapper so
+  # `op` can talk to the app. See ./gpg.nix.
+  programs._1password.enable = true;
+  programs._1password-gui = {
+    enable = true;
+    polkitPolicyOwners = [ "patrick" ];
+  };
 
   environment.systemPackages = with pkgs; [
     cachix
