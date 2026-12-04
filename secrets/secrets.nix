@@ -25,6 +25,7 @@ in
   "payload/elizabeth/patrick_elizabeth.age".publicKeys = all_users;
   "payload/elizabeth/root_elizabeth.age".publicKeys = all_users;
   "payload/kitty/kitty.age".publicKeys = all_users;
+  "payload/kitty/root_kitty.age".publicKeys = all_users;
   "payload/mary/mary.age".publicKeys = all_users;
   "payload/mary/root_mary.age".publicKeys = all_users;
   "payload/mary/patrick_mary.age".publicKeys = all_users;

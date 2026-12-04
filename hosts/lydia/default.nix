@@ -64,14 +64,8 @@
           enable = true;
           settings.PermitRootLogin = "prohibit-password";
         };
-        # Pinned so the unattended clone doesn't trip StrictHostKeyChecking.
-        programs.ssh.knownHosts.github = {
-          hostNames = [
-            "github.com"
-            "ssh.github.com"
-          ];
-          publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-        };
+        # The github host key this clone needs is pinned fleet-wide in
+        # modules/github-known-hosts.nix.
 
         # Clone the config into patrick's home once the network is up. The key
         # this authenticates with is installed during activation by age.initUser.
