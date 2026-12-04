@@ -1,5 +1,6 @@
 # Puts the Obsidian signing key (ACE9 D7B3 7335 D896 D456  2542 9181 FAA6
-# F949 445A) into patrick's keyring.
+# F949 445A) into patrick's keyring, and signs commits with it in repos under
+# ~/Work only — elsewhere git has no signing key and does not sign.
 #
 # Public half: committed as ./gpg/<fpr>.asc and imported declaratively by
 # home-manager with ultimate trust.
@@ -37,10 +38,27 @@ in
       ];
     };
 
-    programs.git.signing = {
-      format = "openpgp";
-      key = "ACE9D7B37335D896D45625429181FAA6F949445A";
-      signByDefault = true;
+    programs.git = {
+      # No signing key and no signing outside of ~/Work; the work key is
+      # switched on per-repo by the includeIf below. format/signer are still
+      # set globally so gpg.program points at this gnupg.
+      signing = {
+        format = "openpgp";
+        signByDefault = false;
+      };
+
+      # A trailing slash makes git append `**`, so this covers every repo
+      # anywhere under ~/Work.
+      includes = [
+        {
+          condition = "gitdir:~/Work/";
+          contents = {
+            user.signingKey = "ACE9D7B37335D896D45625429181FAA6F949445A";
+            commit.gpgSign = true;
+            tag.gpgSign = true;
+          };
+        }
+      ];
     };
 
     services.gpg-agent = {

@@ -78,9 +78,17 @@
       settings = {
         user = {
           name = "Patrick Aldis";
-          email = "patrick.aldis@obsidian.systems";
+          email = "patricktaldis@gmail.com";
         };
       };
+      # Work repos commit under the Obsidian address; ../gpg.nix adds the
+      # matching signing key for the same directory.
+      includes = [
+        {
+          condition = "gitdir:~/Work/";
+          contents.user.email = "patrick.aldis@obsidian.systems";
+        }
+      ];
       ignores = [
         ".direnv"
         ".envrc"
