@@ -1,9 +1,10 @@
 # pinentry that answers gpg-agent's passphrase request from 1Password.
 #
-# gpg.nix prepends OP, OP_REF, KEYGRIPS and FALLBACK to this file.
+# gpg.nix prepends OP, OP_ITEM, KEYGRIPS and FALLBACK to this file.
 #
 # It speaks just enough of the pinentry Assuan protocol to collect gpg-agent's
-# settings and, on GETPIN for one of KEYGRIPS, runs `op read OP_REF`. The
+# settings and, on GETPIN for one of KEYGRIPS, fetches the password field of
+# the 1Password item OP_ITEM. The
 # 1Password desktop app gates that behind system authentication (polkit ->
 # fprintd), so the passphrase is released by a fingerprint touch.
 #
@@ -13,6 +14,7 @@
 # real pinentry: it is started, the recorded settings are replayed into it,
 # and from then on bytes are spliced through unchanged.
 
+import json
 import os
 import subprocess
 import sys
@@ -37,9 +39,12 @@ def assuan_escape(s):
 
 
 def op_read():
+    # `op item get` by name searches every vault, so no vault name is needed
+    # (unlike an op:// reference).
     try:
         r = subprocess.run(
-            [OP, "read", "--no-newline", OP_REF],
+            [OP, "item", "get", OP_ITEM, "--fields", "label=password",
+             "--reveal", "--format", "json"],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
@@ -51,7 +56,12 @@ def op_read():
     if r.returncode != 0 or not r.stdout:
         log(f"op exited {r.returncode}: {r.stderr.strip()}")
         return None
-    return r.stdout
+    try:
+        value = json.loads(r.stdout)["value"]
+    except (ValueError, KeyError, TypeError):
+        log(f"no password field in 1Password item {OP_ITEM!r}")
+        return None
+    return value or None
 
 
 def fallback(replay, current):
@@ -76,17 +86,25 @@ def fallback(replay, current):
     child.stdin.write(current)
     child.stdin.flush()
 
+    # gpg-agent may hang up as soon as it has the reply to BYE, so a broken
+    # pipe on either side just means the session is over.
     def pump_out():
-        while chunk := child.stdout.read1(4096):
-            stdout.write(chunk)
-            stdout.flush()
+        try:
+            while chunk := child.stdout.read1(4096):
+                stdout.write(chunk)
+                stdout.flush()
+        except OSError:
+            pass
         os._exit(child.wait())
 
     threading.Thread(target=pump_out, daemon=True).start()
-    while chunk := stdin.read1(4096):
-        child.stdin.write(chunk)
-        child.stdin.flush()
-    child.stdin.close()
+    try:
+        while chunk := stdin.read1(4096):
+            child.stdin.write(chunk)
+            child.stdin.flush()
+        child.stdin.close()
+    except OSError:
+        pass
     os._exit(child.wait())
 
 

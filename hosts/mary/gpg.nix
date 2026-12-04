@@ -14,13 +14,36 @@
 #   gpg --export-secret-keys --armor ACE9D7B37335D896D45625429181FAA6F949445A \
 #     | nix shell nixpkgs#age -c age -R <recipients> \
 #         -o secrets/payload/mary/gpg-secret-key.age
-{ pkgs, ... }:
+#
+# Passphrase: kept in the password field of the 1Password item `opItem` below
+# (found by name in any vault) and handed to gpg-agent by
+# ./gpg/pinentry-1password.py, so unlocking the key takes a fingerprint touch
+# (1Password's "Unlock using system authentication" -> polkit -> fprintd).
+# Falls back to pinentry-gnome3 whenever 1Password can't answer.
+{ config, pkgs, ... }:
 let
   user = "patrick";
   home = "/home/${user}";
   gpg = "${pkgs.gnupg}/bin/gpg";
   gpgconf = "${pkgs.gnupg}/bin/gpgconf";
   asUser = "${pkgs.util-linux}/bin/runuser -u ${user} -- ${pkgs.coreutils}/bin/env HOME=${home}";
+
+  # 1Password item whose password field holds the key's passphrase.
+  opItem = "Work GPG";
+
+  pinentry-1password = pkgs.writeScriptBin "pinentry-1password" ''
+    #!${pkgs.python3}/bin/python3
+    # setgid wrapper from programs._1password; needed for app integration.
+    OP = "/run/wrappers/bin/op"
+    OP_ITEM = ${builtins.toJSON opItem}
+    # Primary [SC] and encryption subkey [E] of ACE9...445A.
+    KEYGRIPS = {
+        "1A8B7E9ED52335886E54A7C6BD919FFF84D7D6CE",
+        "339775190823A9AE926D937EFEB6C245FD5F0E17",
+    }
+    FALLBACK = "${pkgs.pinentry-gnome3}/bin/pinentry-gnome3"
+    ${builtins.readFile ./gpg/pinentry-1password.py}
+  '';
 in
 {
   home-manager.users.${user} = {
@@ -61,9 +84,14 @@ in
       ];
     };
 
+    # `op read` only works while the desktop app is running.
+    wayland.windowManager.sway.config.startup = [
+      { command = "${config.programs._1password-gui.package}/bin/1password --silent"; }
+    ];
+
     services.gpg-agent = {
       enable = true;
-      pinentry.package = pkgs.pinentry-gnome3;
+      pinentry.package = pinentry-1password;
       defaultCacheTtl = 3600;
       maxCacheTtl = 7200;
     };
